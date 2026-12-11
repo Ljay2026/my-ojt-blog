@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ljay’s Field Notes — OJT Journal & Design Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#F7F5F0',
+                        ink: '#141413',
+                        studio: '#111110',
+                        cardDark: '#1A1A18',
+                        terracotta: '#E05A47',
+                        sage: '#3D6B58',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Tactile paper grain & smooth editorial transitions */
+        body {
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .editorial-grid-bg {
+            background-image: radial-gradient(rgba(20, 20, 19, 0.08) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .dark .editorial-grid-bg {
+            background-image: radial-gradient(rgba(243, 241, 236, 0.07) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(130, 128, 122, 0.35);
+            border-radius: 9999px;
+        }
+        .dropzone-active {
+            border-color: #E05A47 !important;
+            background-color: rgba(224, 90, 71, 0.08) !important;
+        }
+        @media print {
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-[#F7F5F0] text-[#141413] dark:bg-[#111110] dark:text-[#F3F1EC] font-sans antialiased selection:bg-[#E05A47]/20 selection:text-[#E05A47] min-h-screen flex flex-col">
+
+    <!-- FLOATING PILL NAVIGATION DOCK -->
+    <div class="sticky top-4 z-40 px-4 flex justify-center no-print">
+        <nav aria-label="Primary Navigation" class="flex items-center gap-1 sm:gap-1.5 px-2.5 py-2 rounded-full bg-white/85 dark:bg-[#1A1A18]/85 backdrop-blur-md border border-[#141413]/10 dark:border-white/10 shadow-lg shadow-black/[0.04] dark:shadow-black/30 max-w-full overflow-x-auto">
+            <!-- Monogram Emblem -->
+            <button onclick="switchView('journal')" class="flex items-center gap-2 pl-2 pr-2.5 py-1 rounded-full hover:bg-[#141413]/5 dark:hover:bg-white/5 transition-colors shrink-0">
+                <span class="w-6 h-6 rounded-full bg-[#E05A47] text-white font-serif italic text-sm flex items-center justify-center shadow-xs">
+                    L
+                </span>
+                <span class="hidden md:inline font-serif text-lg tracking-tight text-[#141413] dark:text-[#F3F1EC]">
+                    Ljay.log
+                </span>
+            </button>
+
+            <span class="h-4 w-px bg-[#141413]/10 dark:bg-white/10 mx-0.5 shrink-0"></span>
+
+            <!-- Primary View Tabs -->
+            <button onclick="switchView('journal')" data-tab="journal" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 bg-[#141413] text-[#F7F5F0] dark:bg-[#F3F1EC] dark:text-[#111110]">
+                Journal
+            </button>
+            <button onclick="switchView('builds')" data-tab="builds" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#141413]/70 dark:text-[#F3F1EC]/70 hover:text-[#141413] dark:hover:text-white transition-all shrink-0">
+                Builds
+            </button>
+            <button onclick="switchView('tags')" data-tab="tags" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#141413]/70 dark:text-[#F3F1EC]/70 hover:text-[#141413] dark:hover:text-white transition-all shrink-0">
+                Tags
+            </button>
+            <button onclick="switchView('profile')" data-tab="profile" class="tab-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#141413]/70 dark:text-[#F3F1EC]/70 hover:text-[#141413] dark:hover:text-white transition-all shrink-0">
+                Profile
+            </button>
+
+            <span class="h-4 w-px bg-[#141413]/10 dark:bg-white/10 mx-0.5 shrink-0"></span>
+
+            <!-- Command Search Trigger -->
+            <button onclick="toggleCommandSearch()" title="Search logs (Press /)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-mono text-[#141413]/70 dark:text-[#F3F1EC]/70 hover:bg-[#141413]/5 dark:hover:bg-white/5 transition-colors shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                </svg>
+                <span class="hidden sm:inline px-1.5 py-0.2 rounded bg-[#141413]/5 dark:bg-white/10 text-[10px]">/</span>
+            </button>
+
+            <!-- "+ Write Log" Action -->
+            <button onclick="openComposerDrawer()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E05A47] hover:bg-[#c94b39] text-white transition-colors shadow-xs shrink-0">
+                <span>+ Write Log</span>
+            </button>
+
+            <!-- Light / Dark Mode Switch -->
+            <button id="theme-switch" aria-label="Toggle color theme" class="p-2 rounded-full text-[#141413]/75 dark:text-[#F3F1EC]/75 hover:bg-[#141413]/5 dark:hover:bg-white/5 transition-colors shrink-0">
+                <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                </svg>
+                <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+            </button>
+        </nav>
+    </div>
+
+    <!-- COMMAND-STYLE SEARCH BAR (Expandable) -->
+    <div id="command-search-panel" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 pt-4 no-print">
+        <div class="relative flex items-center rounded-2xl bg-white dark:bg-[#1A1A18] border border-[#141413]/15 dark:border-white/15 shadow-md px-4 py-3">
+            <span class="font-mono text-xs text-[#E05A47] mr-3">FIND //</span>
+            <input
+                type="text"
+                id="search-field"
+                oninput="onSearchInput(this.value)"
+                placeholder="Search daily OJT dispatches, Figma systems, QA notes, or tags..."
+                class="w-full bg-transparent text-sm text-[#141413] dark:text-[#F3F1EC] placeholder-[#141413]/40 dark:placeholder-[#F3F1EC]/40 focus:outline-none"
+            >
+            <button onclick="resetSearchAndClose()" class="ml-2 text-xs font-mono text-[#141413]/50 dark:text-[#F3F1EC]/50 hover:text-[#E05A47]">
+                ESC
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-8 pb-16">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: JOURNAL (BENTO HERO + ASYMMETRIC MAGAZINE GRID)     -->
+        <!-- ========================================================= -->
+        <section id="view-journal" class="view-pane space-y-8">
+
+            <!-- 3-CARD ASYMMETRIC BENTO HEADER -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+                <!-- Bento Card 1: Editorial Greeting (7 cols) -->
+                <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#3D6B58]/10 text-[#3D6B58] dark:bg-[#3D6B58]/25 dark:text-[#86c2a8]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#3D6B58] dark:bg-[#86c2a8] animate-pulse"></span>
+                            EXPLORING: Design Systems &amp; QA Workflows
+                        </span>
+                        <span class="font-mono text-xs text-[#141413]/45 dark:text-[#F3F1EC]/45">
+                            PAGADIAN CITY, PH
+                        </span>
+                    </div>
+
+                    <div>
+                        <h1 class="font-serif text-4xl sm:text-5xl leading-[1.08] tracking-tight text-[#141413] dark:text-[#F3F1EC]">
+                            Ljay’s <span class="italic text-[#E05A47]">Field Notes</span>
+                        </h1>
+                        <p class="mt-3 text-sm sm:text-base text-[#141413]/70 dark:text-[#F3F1EC]/70 max-w-xl leading-relaxed">
+                            Documenting daily practicum builds, UI systems, QA bug hunts, and creative problem-solving as a 4th-year BSIT intern at Saint Columban College.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Stack: Card 2 (Focus Filters) + Card 3 (Latest Dispatch Shortcut) (5 cols) -->
+                <div class="lg:col-span-5 flex flex-col gap-4">
+
+                    <!-- Bento Card 2: Interactive Daily Focus Filter Pills -->
+                    <div class="rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 p-5 sm:p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-[11px] uppercase tracking-wider text-[#141413]/55 dark:text-[#F3F1EC]/55">
+                                Daily Focus Filter
+                            </span>
+                            <span id="visible-count-label" class="font-mono text-[11px] text-[#3D6B58] dark:text-[#86c2a8]">
+                                5 logs
+                            </span>
+                        </div>
+                        <div id="focus-pills-container" class="flex flex-wrap gap-2">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Bento Card 3: Latest Milestone / Quick Jump Card -->
+                    <div id="latest-highlight-card" class="rounded-3xl bg-[#3D6B58] text-white p-5 sm:p-6 flex flex-col justify-between cursor-pointer hover:brightness-105 transition-all shadow-sm">
+                        <!-- Populated dynamically with the newest log -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Tag Banner (Shown when filtered by a specific tag) -->
+            <div id="tag-filter-banner" class="hidden items-center justify-between px-4 py-2.5 rounded-2xl bg-[#E05A47]/10 border border-[#E05A47]/25 text-xs font-mono">
+                <span>FILTERED BY TAG: <strong id="tag-filter-name" class="text-[#E05A47]">#UI/UX</strong></span>
+                <button onclick="clearAllFilters()" class="underline hover:text-[#E05A47]">Clear filter</button>
+            </div>
+
+            <!-- ASYMMETRIC MAGAZINE / CARD GRID FOR OJT DAILY LOGS -->
+            <div id="journal-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Rendered via JS: First entry spans 2 columns as Featured Dispatch, rest form 2-col studio cards -->
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: BUILDS (CASE STUDY SHOWCASE)                      -->
+        <!-- ========================================================= -->
+        <section id="view-builds" class="view-pane hidden space-y-8">
+            <div class="rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 p-6 sm:p-8">
+                <span class="font-mono text-xs uppercase tracking-wider text-[#E05A47]">SELECTED ARCHIVE // 2025–2026</span>
+                <h2 class="mt-2 font-serif text-4xl sm:text-5xl text-[#141413] dark:text-[#F3F1EC]">
+                    Systems, Interfaces &amp; <span class="italic">Visual Identities</span>
+                </h2>
+                <p class="mt-2 text-sm sm:text-base text-[#141413]/70 dark:text-[#F3F1EC]/70 max-w-2xl">
+                    A curated look at software platforms, civic interfaces, and institutional graphic systems engineered and designed in Pagadian City.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Build 1: SiteWare -->
+                <article class="rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 overflow-hidden flex flex-col">
+                    <!-- Custom CSS/SVG Geometric UI Preview -->
+                    <div class="h-44 editorial-grid-bg bg-[#3D6B58]/10 dark:bg-[#3D6B58]/15 border-b border-[#141413]/10 dark:border-white/10 p-5 flex items-center justify-center">
+                        <div class="w-full max-w-xs rounded-xl bg-white dark:bg-[#111110] border border-[#141413]/10 dark:border-white/15 p-3.5 shadow-sm space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-[10px] font-semibold text-[#3D6B58] dark:text-[#86c2a8]">SITEWARE // PWA</span>
+                                <span class="px-2 py-0.5 rounded-full text-[9px] font-mono bg-[#E05A47]/15 text-[#E05A47]">AI FORECAST</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="p-2 rounded-lg bg-[#F7F5F0] dark:bg-white/5">
+                                    <div class="text-[9px] font-mono opacity-60">STOCK</div>
+                                    <div class="text-xs font-bold mt-0.5">98.4%</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-[#F7F5F0] dark:bg-white/5">
+                                    <div class="text-[9px] font-mono opacity-60">QR SCAN</div>
+                                    <div class="text-xs font-bold mt-0.5 text-[#3D6B58] dark:text-[#86c2a8]">READY</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-[#F7F5F0] dark:bg-white/5">
+                                    <div class="text-[9px] font-mono opacity-60">RBAC</div>
+                                    <div class="text-xs font-bold mt-0.5">5 ROLES</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between font-mono text-xs text-[#E05A47]">
+                                <span>TEAM &amp; QA LEAD</span>
+                                <span>CAPSTONE PWA</span>
+                            </div>
+                            <h3 class="mt-1.5 font-serif text-3xl text-[#141413] dark:text-[#F3F1EC]">SiteWare</h3>
+                            <p class="mt-2 text-sm text-[#141413]/70 dark:text-[#F3F1EC]/70 leading-relaxed">
+                                Cloud-ready Progressive Web App for Construction Inventory Management featuring real-time QR/barcode scanning, Gemini AI restock forecasting, and granular 5-role access control.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-[#141413]/10 dark:border-white/10 flex flex-wrap gap-1.5 font-mono text-[11px]">
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">PWA</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">QR/Barcode</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">Gemini AI</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">QA Testing</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Build 2: Snap Reserve -->
+                <article class="rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 overflow-hidden flex flex-col">
+                    <!-- Custom CSS/SVG Mobile Booking UI Preview -->
+                    <div class="h-44 editorial-grid-bg bg-[#E05A47]/10 dark:bg-[#E05A47]/15 border-b border-[#141413]/10 dark:border-white/10 p-5 flex items-center justify-center">
+                        <div class="w-48 rounded-2xl bg-white dark:bg-[#111110] border border-[#141413]/10 dark:border-white/15 p-3 shadow-sm space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-[10px] font-semibold text-[#E05A47]">SNAP RESERVE</span>
+                                <span class="w-2 h-2 rounded-full bg-[#3D6B58]"></span>
+                            </div>
+                            <div class="h-2 w-24 rounded bg-[#141413]/15 dark:bg-white/15"></div>
+                            <div class="flex gap-1.5 pt-1">
+                                <span class="px-2 py-1 rounded bg-[#E05A47] text-white font-mono text-[9px]">09:00 AM</span>
+                                <span class="px-2 py-1 rounded bg-[#F7F5F0] dark:bg-white/10 font-mono text-[9px]">11:30 AM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between font-mono text-xs text-[#E05A47]">
+                                <span>MOBILE DEV &amp; UI/UX</span>
+                                <span>MOBILE APP</span>
+                            </div>
+                            <h3 class="mt-1.5 font-serif text-3xl text-[#141413] dark:text-[#F3F1EC]">Snap Reserve</h3>
+                            <p class="mt-2 text-sm text-[#141413]/70 dark:text-[#F3F1EC]/70 leading-relaxed">
+                                Mobile booking and reservation application engineered with instant slot synchronization via Firebase Realtime Database and a zero-friction booking interface.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-[#141413]/10 dark:border-white/10 flex flex-wrap gap-1.5 font-mono text-[11px]">
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">Firebase Realtime DB</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">Mobile UI/UX</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">Figma</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Build 3: Barangay Clearance System -->
+                <article class="rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 overflow-hidden flex flex-col">
+                    <!-- Custom Civic Workflow Preview -->
+                    <div class="h-44 editorial-grid-bg bg-[#141413]/[0.04] dark:bg-white/[0.03] border-b border-[#141413]/10 dark:border-white/10 p-5 flex items-center justify-center">
+                        <div class="w-full max-w-xs rounded-xl bg-white dark:bg-[#111110] border border-[#141413]/10 dark:border-white/15 p-3.5 shadow-sm space-y-2.5">
+                            <div class="flex items-center justify-between font-mono text-[10px]">
+                                <span class="opacity-60">CIVIC PORTAL // PAGADIAN</span>
+                                <span class="text-[#3D6B58] dark:text-[#86c2a8]">VERIFIED</span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="h-2.5 w-3/4 rounded bg-[#141413]/15 dark:bg-white/15"></div>
+                                <div class="h-2.5 w-1/2 rounded bg-[#141413]/10 dark:bg-white/10"></div>
+                            </div>
+                            <div class="pt-1 flex justify-end">
+                                <span class="px-2.5 py-0.5 rounded bg-[#141413] dark:bg-[#F3F1EC] text-white dark:text-[#111110] font-mono text-[9px]">ISSUE CLEARANCE</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between font-mono text-xs text-[#E05A47]">
+                                <span>UI DESIGNER</span>
+                                <span>CIVIC WORKFLOW</span>
+                            </div>
+                            <h3 class="mt-1.5 font-serif text-3xl text-[#141413] dark:text-[#F3F1EC]">Barangay Clearance System</h3>
+                            <p class="mt-2 text-sm text-[#141413]/70 dark:text-[#F3F1EC]/70 leading-relaxed">
+                                Civic document workflow interface designed in Pagadian City to modernize resident verification, clearance requests, and status tracking for local barangay offices.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-[#141413]/10 dark:border-white/10 flex flex-wrap gap-1.5 font-mono text-[11px]">
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">Civic UI</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">Workflow Architecture</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">Bootstrap</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Build 4: CCS & GRANSCIL Visual Systems -->
+                <article class="rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 overflow-hidden flex flex-col">
+                    <!-- Custom Brand & Motion Preview -->
+                    <div class="h-44 editorial-grid-bg bg-[#3D6B58]/10 dark:bg-[#3D6B58]/15 border-b border-[#141413]/10 dark:border-white/10 p-5 flex items-center justify-center">
+                        <div class="flex items-center gap-3">
+                            <div class="w-20 h-24 rounded-xl bg-[#141413] text-[#F7F5F0] p-2.5 flex flex-col justify-between shadow-sm">
+                                <span class="font-mono text-[8px] text-[#E05A47]">CCS // 26</span>
+                                <span class="font-serif italic text-sm leading-tight">Apparel &amp; ID Spec</span>
+                            </div>
+                            <div class="w-24 h-24 rounded-xl bg-[#E05A47] text-white p-2.5 flex flex-col justify-between shadow-sm">
+                                <span class="font-mono text-[8px] opacity-80">GRANSCIL</span>
+                                <span class="font-serif text-sm leading-tight">Motion &amp; Event Key</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between font-mono text-xs text-[#E05A47]">
+                                <span>HEAD GRAPHIC ARTIST</span>
+                                <span>GRANSCIL MEDIA</span>
+                            </div>
+                            <h3 class="mt-1.5 font-serif text-3xl text-[#141413] dark:text-[#F3F1EC]">CCS &amp; GRANSCIL Visual Systems</h3>
+                            <p class="mt-2 text-sm text-[#141413]/70 dark:text-[#F3F1EC]/70 leading-relaxed">
+                                Comprehensive institutional brand identity, official CCS uniform and lanyard mockups, and event motion composites crafted for Padula 2026 and HIMUGSO 2026.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-[#141413]/10 dark:border-white/10 flex flex-wrap gap-1.5 font-mono text-[11px]">
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">Figma</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">Photoshop</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#F7F5F0] dark:bg-white/5">After Effects</span>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: TAGS (INTERACTIVE TOPIC CLUSTERS)                 -->
+        <!-- ========================================================= -->
+        <section id="view-tags" class="view-pane hidden space-y-8">
+            <div class="rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 p-6 sm:p-8">
+                <span class="font-mono text-xs uppercase tracking-wider text-[#3D6B58] dark:text-[#86c2a8]">INDEX // TOPIC CLUSTERS</span>
+                <h2 class="mt-2 font-serif text-4xl sm:text-5xl text-[#141413] dark:text-[#F3F1EC]">
+                    Field Notes by <span class="italic text-[#E05A47]">Discipline</span>
+                </h2>
+                <p class="mt-2 text-sm text-[#141413]/70 dark:text-[#F3F1EC]/70">
+                    Select any topic cluster below to filter matching daily journal logs.
+                </p>
+
+                <div id="tags-cluster-grid" class="mt-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: PROFILE (EDITORIAL BIO, CREDS & TOOLKIT)          -->
+        <!-- ========================================================= -->
+        <section id="view-profile" class="view-pane hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Left Identity Card (4 cols) -->
+                <div class="lg:col-span-4 rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <!-- Bespoke Geometric Monogram Badge -->
+                        <div class="w-20 h-20 rounded-2xl bg-[#141413] dark:bg-[#F3F1EC] text-[#F7F5F0] dark:text-[#111110] flex items-center justify-center font-serif italic text-4xl shadow-sm">
+                            LJ
+                        </div>
+                        <h2 class="mt-5 font-serif text-3xl text-[#141413] dark:text-[#F3F1EC]">
+                            LJ D. Caballero
+                        </h2>
+                        <p class="font-mono text-xs text-[#E05A47] mt-1">
+                            4TH-YEAR BSIT &bull; DEAN’S LISTER
+                        </p>
+                        <p class="text-sm text-[#141413]/70 dark:text-[#F3F1EC]/70 mt-3 leading-relaxed">
+                            Saint Columban College<br>
+                            Pagadian City, Zamboanga del Sur
+                        </p>
+                    </div>
+
+                    <div class="mt-8 pt-5 border-t border-[#141413]/10 dark:border-white/10 space-y-2 font-mono text-xs">
+                        <div class="flex justify-between">
+                            <span class="opacity-55">ROLE</span>
+                            <span>Head Graphic Artist</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="opacity-55">ORG</span>
+                            <span>GRANSCIL MEDIA</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="opacity-55">FOCUS</span>
+                            <span>UI/UX, Front-End &amp; QA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Bio, Certifications & Toolkit Matrix (8 cols) -->
+                <div class="lg:col-span-8 space-y-6">
+
+                    <!-- Editorial Bio -->
+                    <div class="rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 p-6 sm:p-8 space-y-4">
+                        <span class="font-mono text-xs uppercase tracking-wider text-[#3D6B58] dark:text-[#86c2a8]">ABOUT THE INTERN</span>
+                        <h3 class="font-serif text-3xl text-[#141413] dark:text-[#F3F1EC]">
+                            Bridging systematic software engineering with expressive visual design.
+                        </h3>
+                        <p class="text-sm sm:text-base text-[#141413]/75 dark:text-[#F3F1EC]/75 leading-relaxed">
+                            I’m LJ D. Caballero (Ljay), a 4th-year Bachelor of Science in Information Technology student and Dean’s Lister at Saint Columban College in Pagadian City. Alongside leading visual direction as Head Graphic Artist at GRANSCIL MEDIA, I specialize in user interface architecture, front-end web development, and structured software quality assurance.
+                        </p>
+                    </div>
+
+                    <!-- Credentials & Certifications -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 p-6">
+                            <span class="font-mono text-[11px] text-[#E05A47]">CERTIFICATION // 01</span>
+                            <h4 class="mt-1.5 font-serif text-2xl text-[#141413] dark:text-[#F3F1EC]">Google UX Design</h4>
+                            <p class="mt-1.5 text-xs text-[#141413]/65 dark:text-[#F3F1EC]/65 leading-relaxed">
+                                End-to-end user research, wireframing, usability testing, and accessible design systems.
+                            </p>
+                        </div>
+                        <div class="rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 p-6">
+                            <span class="font-mono text-[11px] text-[#3D6B58] dark:text-[#86c2a8]">CERTIFICATION // 02</span>
+                            <h4 class="mt-1.5 font-serif text-2xl text-[#141413] dark:text-[#F3F1EC]">Google AI Essentials</h4>
+                            <p class="mt-1.5 text-xs text-[#141413]/65 dark:text-[#F3F1EC]/65 leading-relaxed">
+                                Applied AI workflows for rapid prototyping, QA documentation, and modern web development.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Toolkit Matrix -->
+                    <div class="rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 p-6 sm:p-8">
+                        <span class="font-mono text-xs uppercase tracking-wider text-[#141413]/55 dark:text-[#F3F1EC]/55">STUDIO TOOLKIT MATRIX</span>
+                        <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono text-xs">
+                            <div class="p-3.5 rounded-2xl bg-[#F7F5F0] dark:bg-white/5">
+                                <div class="text-[#E05A47] font-semibold">Figma</div>
+                                <div class="text-[11px] opacity-65 mt-0.5">UI Systems &amp; Prototypes</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-[#F7F5F0] dark:bg-white/5">
+                                <div class="text-[#3D6B58] dark:text-[#86c2a8] font-semibold">HTML5 / CSS3</div>
+                                <div class="text-[11px] opacity-65 mt-0.5">Bootstrap &amp; Responsive UI</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-[#F7F5F0] dark:bg-white/5">
+                                <div class="font-semibold">Git &amp; GitHub</div>
+                                <div class="text-[11px] opacity-65 mt-0.5">Version Control &amp; PRs</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-[#F7F5F0] dark:bg-white/5">
+                                <div class="font-semibold">QA &amp; Bug Triage</div>
+                                <div class="text-[11px] opacity-65 mt-0.5">Cross-Browser Testing</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-[#F7F5F0] dark:bg-white/5">
+                                <div class="text-[#E05A47] font-semibold">Photoshop</div>
+                                <div class="text-[11px] opacity-65 mt-0.5">Brand &amp; Print Layouts</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-[#F7F5F0] dark:bg-white/5">
+                                <div class="text-[#3D6B58] dark:text-[#86c2a8] font-semibold">After Effects</div>
+                                <div class="text-[11px] opacity-65 mt-0.5">Motion Composites</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- STUDIO FOOTER -->
+    <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 border-t border-[#141413]/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-[#141413]/55 dark:text-[#F3F1EC]/55 no-print">
+        <div>LJ D. CABALLERO &bull; OJT FIELD NOTES &amp; DESIGN STUDIO</div>
+        <div>SAINT COLUMBAN COLLEGE &bull; PAGADIAN CITY &bull; 2026</div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE-OVER READING DRAWER (OPENS WHEN ANY JOURNAL CARD IS CLICKED)    -->
+    <!-- ===================================================================== -->
+    <div id="reader-overlay" onclick="closeReaderDrawer()" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-xs transition-opacity"></div>
+    <aside id="reader-drawer" aria-label="Article Reader" class="fixed top-0 right-0 z-50 h-full w-full max-w-2xl bg-[#F7F5F0] dark:bg-[#111110] border-l border-[#141413]/15 dark:border-white/15 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <!-- Drawer Top Bar -->
+        <div class="px-6 py-4 border-b border-[#141413]/10 dark:border-white/10 flex items-center justify-between bg-white/70 dark:bg-[#1A1A18]/70 backdrop-blur-md">
+            <span id="reader-log-code" class="font-mono text-xs text-[#E05A47] font-semibold">LOG // 05</span>
+            <button onclick="closeReaderDrawer()" class="px-3 py-1 rounded-full text-xs font-mono bg-[#141413]/5 dark:bg-white/10 hover:bg-[#E05A47] hover:text-white transition-colors">
+                CLOSE [ESC]
+            </button>
+        </div>
+
+        <!-- Scrollable Article Body -->
+        <div id="reader-body" class="flex-1 overflow-y-auto px-6 sm:px-10 py-8 space-y-6">
+            <!-- Populated dynamically -->
+        </div>
+
+        <!-- Bottom Prev / Next Dispatch Bar -->
+        <div id="reader-footer" class="px-6 py-4 border-t border-[#141413]/10 dark:border-white/10 bg-white/70 dark:bg-[#1A1A18]/70 flex items-center justify-between text-xs font-mono">
+            <!-- Populated dynamically -->
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE-OVER "+ WRITE LOG" COMPOSER DRAWER                              -->
+    <!-- ===================================================================== -->
+    <div id="composer-overlay" onclick="closeComposerDrawer()" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-xs transition-opacity"></div>
+    <aside id="composer-drawer" aria-label="New OJT Log Composer" class="fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-[#F7F5F0] dark:bg-[#111110] border-l border-[#141413]/15 dark:border-white/15 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <div class="px-6 py-4 border-b border-[#141413]/10 dark:border-white/10 flex items-center justify-between bg-white/70 dark:bg-[#1A1A18]/70">
+            <span class="font-mono text-xs font-semibold text-[#3D6B58] dark:text-[#86c2a8]">NEW DISPATCH // STUDIO COMPOSER</span>
+            <button onclick="closeComposerDrawer()" class="px-3 py-1 rounded-full text-xs font-mono bg-[#141413]/5 dark:bg-white/10 hover:bg-[#E05A47] hover:text-white transition-colors">
+                CANCEL
+            </button>
+        </div>
+
+        <form id="composer-form" class="flex-1 overflow-y-auto p-6 sm:p-8 space-y-5">
+            <div>
+                <label class="block font-mono text-[11px] uppercase tracking-wider opacity-65 mb-1.5">
+                    Headline
+                </label>
+                <input type="text" id="input-title" required placeholder="e.g., Component Token Audit & Sprint Demo" class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1A1A18] border border-[#141413]/15 dark:border-white/15 text-sm focus:outline-none focus:border-[#E05A47]">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block font-mono text-[11px] uppercase tracking-wider opacity-65 mb-1.5">
+                        Date
+                    </label>
+                    <input type="date" id="input-date" required class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1A1A18] border border-[#141413]/15 dark:border-white/15 text-sm focus:outline-none focus:border-[#E05A47]">
+                </div>
+                <div>
+                    <label class="block font-mono text-[11px] uppercase tracking-wider opacity-65 mb-1.5">
+                        Focus Discipline
+                    </label>
+                    <select id="input-category" class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1A1A18] border border-[#141413]/15 dark:border-white/15 text-sm focus:outline-none focus:border-[#E05A47]">
+                        <option value="UI/UX">UI/UX</option>
+                        <option value="Front-End">Front-End</option>
+                        <option value="QA">QA</option>
+                        <option value="Graphics">Graphics</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-mono text-[11px] uppercase tracking-wider opacity-65 mb-1.5">
+                    Tags (comma separated)
+                </label>
+                <input type="text" id="input-tags" placeholder="Figma, Responsive UI, Bug Triage" class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1A1A18] border border-[#141413]/15 dark:border-white/15 text-sm focus:outline-none focus:border-[#E05A47]">
+            </div>
+
+            <!-- PHOTO / VISUAL ATTACHMENT DROPZONE -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <label class="block font-mono text-[11px] uppercase tracking-wider opacity-65">
+                        Photo / Visual Snapshot (Optional)
+                    </label>
+                    <button type="button" id="toggle-url-mode" onclick="togglePhotoInputMode()" class="font-mono text-[11px] text-[#E05A47] hover:underline">
+                        Use Image URL instead
+                    </button>
+                </div>
+
+                <!-- File Upload Dropzone -->
+                <div
+                    id="photo-dropzone"
+                    onclick="document.getElementById('input-photo-file').click()"
+                    class="cursor-pointer rounded-2xl border-2 border-dashed border-[#141413]/20 dark:border-white/20 bg-white/60 dark:bg-[#1A1A18]/60 hover:border-[#E05A47] p-5 text-center transition-all"
+                >
+                    <input type="file" id="input-photo-file" accept="image/*" class="hidden">
+                    <div class="mx-auto w-9 h-9 rounded-full bg-[#E05A47]/12 text-[#E05A47] flex items-center justify-center mb-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <p class="text-xs font-medium text-[#141413] dark:text-[#F3F1EC]">
+                        Click to upload a photo or drag &amp; drop here
+                    </p>
+                    <p class="font-mono text-[10px] opacity-55 mt-1">
+                        Auto-compressed for journal storage (JPG, PNG, WEBP)
+                    </p>
+                </div>
+
+                <!-- Optional Image URL Input -->
+                <div id="photo-url-box" class="hidden">
+                    <input
+                        type="url"
+                        id="input-photo-url"
+                        oninput="handlePhotoUrlInput(this.value)"
+                        placeholder="https://example.com/ojt-screenshot.jpg"
+                        class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1A1A18] border border-[#141413]/15 dark:border-white/15 text-sm focus:outline-none focus:border-[#E05A47]"
+                    >
+                </div>
+
+                <!-- Live Photo Preview & Caption Card -->
+                <div id="photo-preview-wrapper" class="hidden rounded-2xl bg-white dark:bg-[#1A1A18] border border-[#141413]/15 dark:border-white/15 p-3 space-y-2.5">
+                    <div class="relative rounded-xl overflow-hidden bg-[#F7F5F0] dark:bg-black/30 max-h-48 flex items-center justify-center">
+                        <img id="photo-preview-img" src="" alt="Attached journal preview" class="w-full max-h-48 object-cover">
+                        <button
+                            type="button"
+                            onclick="clearAttachedPhoto()"
+                            class="absolute top-2 right-2 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-[#141413]/85 text-white hover:bg-[#E05A47] transition-colors"
+                        >
+                            Remove Photo
+                        </button>
+                    </div>
+                    <input
+                        type="text"
+                        id="input-photo-caption"
+                        placeholder="Add an editorial photo caption (e.g., Figma sprint board review)..."
+                        class="w-full px-3 py-2 rounded-xl bg-[#F7F5F0] dark:bg-white/5 border border-[#141413]/10 dark:border-white/10 text-xs focus:outline-none focus:border-[#E05A47]"
+                    >
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-mono text-[11px] uppercase tracking-wider opacity-65 mb-1.5">
+                    Card Summary
+                </label>
+                <textarea id="input-summary" rows="2" required placeholder="Brief 1-2 sentence overview displayed on the magazine card..." class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1A1A18] border border-[#141413]/15 dark:border-white/15 text-sm focus:outline-none focus:border-[#E05A47]"></textarea>
+            </div>
+
+            <div>
+                <label class="block font-mono text-[11px] uppercase tracking-wider opacity-65 mb-1.5">
+                    Full Field Reflection
+                </label>
+                <textarea id="input-reflection" rows="5" required placeholder="Document what you designed, coded, tested, or learned during today's OJT shift..." class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1A1A18] border border-[#141413]/15 dark:border-white/15 text-sm focus:outline-none focus:border-[#E05A47]"></textarea>
+            </div>
+
+            <div>
+                <label class="block font-mono text-[11px] uppercase tracking-wider opacity-65 mb-1.5">
+                    Key Takeaway (Callout Highlight)
+                </label>
+                <input type="text" id="input-takeaway" placeholder="One core lesson or milestone from today..." class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1A1A18] border border-[#141413]/15 dark:border-white/15 text-sm focus:outline-none focus:border-[#E05A47]">
+            </div>
+
+            <div class="pt-3 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeComposerDrawer()" class="px-4 py-2.5 rounded-full text-xs font-mono opacity-70 hover:opacity-100">
+                    Discard
+                </button>
+                <button type="submit" class="px-6 py-2.5 rounded-full text-xs font-semibold bg-[#E05A47] hover:bg-[#c94b39] text-white transition-colors shadow-sm">
+                    Publish Field Note
+                </button>
+            </div>
+        </form>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- FULLSCREEN PHOTO LIGHTBOX MODAL                                       -->
+    <!-- ===================================================================== -->
+    <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-[60] hidden bg-black/90 backdrop-blur-md p-4 sm:p-8 flex flex-col items-center justify-center">
+        <div class="w-full max-w-4xl flex items-center justify-between text-white/80 font-mono text-xs mb-3" onclick="event.stopPropagation()">
+            <span id="lightbox-code" class="text-[#E05A47] font-semibold">LOG // 05</span>
+            <button onclick="closeLightbox()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-[#E05A47] text-white transition-colors">
+                CLOSE [ESC]
+            </button>
+        </div>
+        <div class="relative max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+            <img id="lightbox-img" src="" alt="Expanded field snapshot" class="max-h-[75vh] w-auto max-w-full rounded-2xl border border-white/15 shadow-2xl object-contain">
+            <p id="lightbox-caption" class="mt-3 text-center text-xs sm:text-sm font-mono text-white/80 max-w-2xl"></p>
+        </div>
+    </div>
+
+    <!-- Non-intrusive Status Toast -->
+    <div id="studio-toast" class="fixed bottom-5 right-5 z-[70] hidden max-w-sm px-4 py-3 rounded-2xl bg-[#141413] text-[#F7F5F0] dark:bg-[#F3F1EC] dark:text-[#111110] text-xs font-mono shadow-xl border border-white/10"></div>
+
+    <script>
+        // =========================================================================
+        // 0. STUDIO SNAPSHOT GENERATOR (Clean SVG Data-URIs for Starter Logs)
+        // =========================================================================
+        function buildStudioSnapshot(svgMarkup) {
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgMarkup.trim());
+        }
+
+        const SNAPSHOT_QA_MATRIX = buildStudioSnapshot(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+                <rect width="800" height="420" fill="#181816"/>
+                <rect x="32" y="28" width="736" height="364" rx="20" fill="#22221F" stroke="#383833" stroke-width="1.5"/>
+                <circle cx="62" cy="56" r="6" fill="#E05A47"/>
+                <circle cx="82" cy="56" r="6" fill="#E6A15C"/>
+                <circle cx="102" cy="56" r="6" fill="#3D6B58"/>
+                <text x="132" y="61" fill="#A8A49C" font-family="monospace" font-size="13">QA_REGRESSION_MATRIX // VIEWPORT_AUDIT_360PX_TO_1440PX</text>
+                <rect x="56" y="88" width="215" height="276" rx="14" fill="#141413" stroke="#33332E"/>
+                <text x="74" y="116" fill="#E05A47" font-family="monospace" font-size="11" font-weight="bold">MOBILE 360PX</text>
+                <rect x="74" y="132" width="179" height="44" rx="8" fill="#252522"/>
+                <rect x="86" y="144" width="90" height="8" rx="4" fill="#F3F1EC"/>
+                <rect x="86" y="158" width="130" height="6" rx="3" fill="#78756E"/>
+                <rect x="74" y="188" width="179" height="44" rx="8" fill="#252522"/>
+                <rect x="86" y="200" width="110" height="8" rx="4" fill="#86C2A8"/>
+                <rect x="86" y="214" width="140" height="6" rx="3" fill="#78756E"/>
+                <rect x="74" y="314" width="179" height="32" rx="16" fill="#3D6B58"/>
+                <text x="122" y="334" fill="#FFFFFF" font-family="monospace" font-size="11">0 OVERFLOWS</text>
+                <rect x="292" y="88" width="452" height="276" rx="14" fill="#141413" stroke="#33332E"/>
+                <text x="314" y="116" fill="#86C2A8" font-family="monospace" font-size="11" font-weight="bold">DESKTOP BREAKPOINT &amp; BUG TRIAGE LOG</text>
+                <rect x="314" y="134" width="408" height="38" rx="8" fill="#1E1E1B"/>
+                <text x="330" y="157" fill="#F3F1EC" font-family="monospace" font-size="12">#BUG-01 Modal horizontal scroll on iOS Safari</text>
+                <rect x="646" y="143" width="64" height="20" rx="10" fill="#3D6B58"/>
+                <text x="658" y="157" fill="#FFFFFF" font-family="monospace" font-size="10">FIXED</text>
+                <rect x="314" y="182" width="408" height="38" rx="8" fill="#1E1E1B"/>
+                <text x="330" y="205" fill="#F3F1EC" font-family="monospace" font-size="12">#BUG-02 Touch target padding &lt; 44px on nav</text>
+                <rect x="646" y="191" width="64" height="20" rx="10" fill="#3D6B58"/>
+                <text x="658" y="205" fill="#FFFFFF" font-family="monospace" font-size="10">FIXED</text>
+                <rect x="314" y="230" width="408" height="38" rx="8" fill="#1E1E1B"/>
+                <text x="330" y="253" fill="#F3F1EC" font-family="monospace" font-size="12">#BUG-03 Focus ring contrast ratio check</text>
+                <rect x="646" y="239" width="64" height="20" rx="10" fill="#3D6B58"/>
+                <text x="658" y="253" fill="#FFFFFF" font-family="monospace" font-size="10">PASSED</text>
+                <rect x="314" y="294" width="196" height="48" rx="10" fill="#E05A47"/>
+                <text x="342" y="323" fill="#FFFFFF" font-family="monospace" font-size="12" font-weight="bold">PR #14 MERGED &rarr;</text>
+            </svg>
+        `);
+
+        const SNAPSHOT_HTML_BUILD = buildStudioSnapshot(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+                <rect width="800" height="420" fill="#F3EFE6"/>
+                <rect x="36" y="32" width="728" height="356" rx="22" fill="#FFFFFF" stroke="#DCD6C8" stroke-width="2"/>
+                <rect x="64" y="60" width="220" height="300" rx="14" fill="#141413"/>
+                <text x="84" y="92" fill="#E05A47" font-family="monospace" font-size="11">index.html // SEMANTIC</text>
+                <text x="84" y="122" fill="#86C2A8" font-family="monospace" font-size="11">&lt;header role="banner"&gt;</text>
+                <text x="98" y="144" fill="#F3F1EC" font-family="monospace" font-size="11">&lt;nav class="dock"&gt;</text>
+                <text x="84" y="166" fill="#86C2A8" font-family="monospace" font-size="11">&lt;/header&gt;</text>
+                <text x="84" y="196" fill="#E6A15C" font-family="monospace" font-size="11">&lt;main class="bento"&gt;</text>
+                <text x="98" y="218" fill="#F3F1EC" font-family="monospace" font-size="11">&lt;article card&gt;</text>
+                <text x="98" y="240" fill="#F3F1EC" font-family="monospace" font-size="11">&lt;aside drawer&gt;</text>
+                <text x="84" y="262" fill="#E6A15C" font-family="monospace" font-size="11">&lt;/main&gt;</text>
+                <rect x="84" y="302" width="180" height="36" rx="18" fill="#E05A47"/>
+                <text x="115" y="324" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="bold">LIGHTHOUSE 100</text>
+                <rect x="308" y="60" width="428" height="136" rx="16" fill="#F7F5F0" stroke="#E5DFD2"/>
+                <text x="332" y="94" fill="#3D6B58" font-family="monospace" font-size="11" font-weight="bold">LIVE PREVIEW // COMPONENT TOKENS</text>
+                <text x="332" y="132" fill="#141413" font-family="Georgia, serif" font-size="28">Editorial Grid &amp; Metrics</text>
+                <rect x="332" y="152" width="110" height="24" rx="12" fill="#141413"/>
+                <text x="352" y="168" fill="#FFFFFF" font-family="monospace" font-size="10">TYPOGRAPHY</text>
+                <rect x="452" y="152" width="96" height="24" rx="12" fill="#E05A47"/>
+                <text x="472" y="168" fill="#FFFFFF" font-family="monospace" font-size="10">SPACING</text>
+                <rect x="308" y="214" width="204" height="146" rx="16" fill="#3D6B58"/>
+                <text x="330" y="246" fill="#FFFFFF" font-family="monospace" font-size="11">CONTRAST RATIO</text>
+                <text x="330" y="296" fill="#FFFFFF" font-family="Georgia, serif" font-size="42">14.8 : 1</text>
+                <text x="330" y="332" fill="#D5EAE0" font-family="monospace" font-size="11">WCAG AAA VERIFIED</text>
+                <rect x="532" y="214" width="204" height="146" rx="16" fill="#F7F5F0" stroke="#E5DFD2"/>
+                <text x="554" y="246" fill="#E05A47" font-family="monospace" font-size="11">GRID COLUMNS</text>
+                <rect x="554" y="266" width="44" height="70" rx="8" fill="#E05A47" fill-opacity="0.22"/>
+                <rect x="612" y="266" width="44" height="70" rx="8" fill="#E05A47" fill-opacity="0.22"/>
+                <rect x="670" y="266" width="44" height="70" rx="8" fill="#E05A47" fill-opacity="0.22"/>
+            </svg>
+        `);
+
+        const SNAPSHOT_FIGMA_FLOW = buildStudioSnapshot(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+                <rect width="800" height="420" fill="#1F1D1B"/>
+                <text x="44" y="48" fill="#A8A49C" font-family="monospace" font-size="12">FIGMA_PROTOTYPE // INTERACTIVE_DRAWER_FLOW_V2</text>
+                <rect x="44" y="74" width="205" height="296" rx="18" fill="#2A2724" stroke="#45403B"/>
+                <text x="64" y="104" fill="#E05A47" font-family="monospace" font-size="11">01. JOURNAL FEED</text>
+                <rect x="64" y="122" width="165" height="62" rx="10" fill="#36322E"/>
+                <rect x="64" y="196" width="165" height="62" rx="10" fill="#36322E"/>
+                <rect x="64" y="270" width="165" height="62" rx="10" fill="#E05A47"/>
+                <text x="98" y="305" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="bold">+ WRITE LOG</text>
+                <path d="M249 301 L296 222" stroke="#E05A47" stroke-width="2.5" stroke-dasharray="5,5"/>
+                <circle cx="296" cy="222" r="5" fill="#E05A47"/>
+                <rect x="302" y="74" width="215" height="296" rx="18" fill="#2A2724" stroke="#E05A47" stroke-width="1.5"/>
+                <text x="322" y="104" fill="#86C2A8" font-family="monospace" font-size="11">02. SLIDE-OVER DRAWER</text>
+                <rect x="322" y="122" width="175" height="32" rx="8" fill="#1C1A18"/>
+                <rect x="322" y="166" width="175" height="78" rx="8" fill="#3D6B58" fill-opacity="0.35" stroke="#86C2A8" stroke-dasharray="4,4"/>
+                <text x="352" y="209" fill="#86C2A8" font-family="monospace" font-size="10">PHOTO DROPZONE</text>
+                <rect x="322" y="258" width="175" height="54" rx="8" fill="#1C1A18"/>
+                <rect x="322" y="324" width="175" height="30" rx="15" fill="#3D6B58"/>
+                <text x="372" y="343" fill="#FFFFFF" font-family="monospace" font-size="10">PUBLISH NOTE</text>
+                <path d="M517 339 L562 222" stroke="#86C2A8" stroke-width="2.5" stroke-dasharray="5,5"/>
+                <circle cx="562" cy="222" r="5" fill="#86C2A8"/>
+                <rect x="568" y="74" width="188" height="296" rx="18" fill="#F7F5F0"/>
+                <text x="586" y="104" fill="#3D6B58" font-family="monospace" font-size="11" font-weight="bold">03. LIVE CARD</text>
+                <rect x="586" y="120" width="152" height="92" rx="10" fill="#E05A47"/>
+                <rect x="586" y="226" width="132" height="12" rx="6" fill="#141413"/>
+                <rect x="586" y="248" width="152" height="8" rx="4" fill="#78756E"/>
+                <rect x="586" y="264" width="120" height="8" rx="4" fill="#78756E"/>
+                <rect x="586" y="316" width="94" height="24" rx="12" fill="#141413"/>
+                <text x="602" y="332" fill="#FFFFFF" font-family="monospace" font-size="9">SAVED LOCAL</text>
+            </svg>
+        `);
+
+        // =========================================================================
+        // 1. INITIAL SEED DATA (Authentic OJT Entries with Studio Snapshots)
+        // =========================================================================
+        const SEED_LOGS = [
+            {
+                id: 105,
+                code: "LOG // 05",
+                date: "2026-12-11",
+                category: "QA",
+                title: "Cross-Viewport QA Audit & Responsive Grid Hardening",
+                tags: ["QA Testing", "Responsive UI", "Bootstrap", "Bug Triage"],
+                image: SNAPSHOT_QA_MATRIX,
+                imageCaption: "Breakpoint regression checklist and bug triage board verified across 360px mobile and 1440px desktop viewports.",
+                summary: "Conducted systematic breakpoint regression checks across mobile and desktop screens, isolating five modal overflow defects and verifying clean CSS patches.",
+                reflection: `Today’s practicum shift focused squarely on software Quality Assurance across our active web modules. Testing across Chrome, Firefox, and narrow mobile viewports uncovered subtle horizontal scroll triggers inside nested form drawers and inconsistent button touch targets.\n\nI compiled five reproducible bug reports complete with viewport dimensions, reproduction steps, and suggested Bootstrap utility adjustments. After applying the responsive patches and pushing a clean pull request to GitHub, every module passed regression verification with zero layout shifts.`,
+                takeaway: "Testing at 360px mobile width early prevents 80% of late-stage CSS layout regressions.",
+                custom: false
+            },
+            {
+                id: 104,
+                code: "LOG // 04",
+                date: "2026-12-10",
+                category: "Front-End",
+                title: "Translating Approved Figma Frames into Semantic HTML5",
+                tags: ["Front-End", "HTML5", "CSS3", "Design Systems"],
+                image: SNAPSHOT_HTML_BUILD,
+                imageCaption: "Semantic HTML5 landmark structure paired with live component token contrast verification.",
+                summary: "Converted finalized dashboard wireframes into modular semantic HTML5 components with strict typography hierarchy and accessible focus rings.",
+                reflection: `With our wireframes signed off, I transitioned from Figma into live front-end implementation. Using the design specs as our single source of truth, I structured semantic landmarks, summary metric cards, and keyboard-navigable action bars.\n\nPaying close attention to line-height ratios, subtle border contrast, and consistent spacing tokens made the interface feel crisp and tactile immediately upon rendering in the browser.`,
+                takeaway: "Semantic HTML structure makes responsive styling and keyboard accessibility effortless.",
+                custom: false
+            },
+            {
+                id: 103,
+                code: "LOG // 03",
+                date: "2026-12-09",
+                category: "Graphics",
+                title: "Institutional Brand Mockups & Event Motion Assets",
+                tags: ["Graphics", "Photoshop", "Brand Identity", "GRANSCIL"],
+                image: "",
+                imageCaption: "",
+                summary: "Refined print-ready apparel specifications and event visual key art while aligning color tokens between marketing assets and web interfaces.",
+                reflection: `Balancing technical practicum deliverables with my creative direction work at GRANSCIL MEDIA, today was all about visual cohesion. I finalized high-resolution apparel and lanyard mockups in Photoshop, checking bleed margins and typography legibility.\n\nApplying the same grid discipline used in UI design helped keep the promotional layouts clean, balanced, and unmistakably recognizable across both print and digital screens.`,
+                takeaway: "Strong grid alignment bridges digital interface design and physical print production.",
+                custom: false
+            },
+            {
+                id: 102,
+                code: "LOG // 02",
+                date: "2026-12-08",
+                category: "UI/UX",
+                title: "Interactive Figma Prototyping & User Flow Simplification",
+                tags: ["UI/UX", "Figma", "Prototyping", "User Flows"],
+                image: SNAPSHOT_FIGMA_FLOW,
+                imageCaption: "End-to-end interactive slide-over drawer prototype mapped in Figma before front-end handoff.",
+                summary: "Mapped end-to-end form submission flows and wired an interactive click-through prototype that eliminated redundant confirmation steps.",
+                reflection: `After reviewing user feedback with my practicum mentor, I mapped out the primary task flows to identify friction points. By consolidating a three-step input sequence into a single contextual slide-over drawer, we cut interaction depth in half.\n\nPresenting the clickable Figma prototype to the team sparked immediate consensus and gave our front-end build a clear blueprint.`,
+                takeaway: "A five-minute interactive prototype saves hours of guesswork during front-end coding.",
+                custom: false
+            },
+            {
+                id: 101,
+                code: "LOG // 01",
+                date: "2026-12-07",
+                category: "UI/UX",
+                title: "Practicum Kickoff, Git Workflow & Component Inventory",
+                tags: ["OJT Onboarding", "Git", "Figma", "UI/UX"],
+                image: "",
+                imageCaption: "",
+                summary: "Established repository branching rules, audited existing interface components, and set up our studio workspace in Pagadian City.",
+                reflection: `Day one set the foundation for a disciplined OJT workflow. After aligning with my supervisor on sprint expectations and GitHub pull-request conventions, I audited the existing interface screens to catalog reusable buttons, form controls, and status badges.\n\nOrganizing our design tokens and local dev environment on day one ensures smooth handoffs between UI design, front-end coding, and QA testing.`,
+                takeaway: "Clear naming conventions across Figma layers and Git branches keep teams synchronized.",
+                custom: false
+            }
+        ];
+
+        const STORAGE_KEY = 'ljay_field_notes_v2';
+        let logs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || SEED_LOGS;
+
+        let activeCategory = 'All Logs';
+        let activeTag = null;
+        let searchQuery = '';
+        let currentOpenLogId = null;
+
+        // Composer photo attachment state
+        let pendingPhotoDataUrl = '';
+        let isUrlPhotoMode = false;
+
+        function showToast(msg) {
+            const toast = document.getElementById('studio-toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function persistLogs() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+                return true;
+            } catch (e) {
+                console.error('Storage quota exceeded:', e);
+                showToast('Storage full: Could not save photo. Try a smaller image or delete old logs.');
+                return false;
+            }
+        }
+
+        // Calculate estimated reading time
+        function getReadTime(text) {
+            const words = text.trim().split(/\s+/).length;
+            const mins = Math.max(1, Math.ceil(words / 180));
+            return `${mins} MIN READ`;
+        }
+
+        // Format YYYY-MM-DD -> "Dec 11, 2026"
+        function formatShortDate(iso) {
+            if (!iso) return '';
+            const [y, m, d] = iso.split('-').map(Number);
+            return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        // =========================================================================
+        // 2. RENDER BENTO FILTER PILLS & LATEST HIGHLIGHT CARD
+        // =========================================================================
+        function renderBentoHeader() {
+            const categories = ['All Logs', 'UI/UX', 'Front-End', 'QA', 'Graphics'];
+            const pillsContainer = document.getElementById('focus-pills-container');
+
+            pillsContainer.innerHTML = categories.map(cat => {
+                const count = cat === 'All Logs'
+                    ? logs.length
+                    : logs.filter(l => l.category.toLowerCase() === cat.toLowerCase()).length;
+                const isSelected = activeCategory === cat && !activeTag;
+
+                return `
+                    <button onclick="selectCategory('${cat}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                        isSelected
+                            ? 'bg-[#141413] text-[#F7F5F0] dark:bg-[#F3F1EC] dark:text-[#111110] shadow-xs'
+                            : 'bg-[#F7F5F0] dark:bg-white/5 text-[#141413]/75 dark:text-[#F3F1EC]/75 hover:bg-[#E05A47]/15 hover:text-[#E05A47]'
+                    }">
+                        <span>${cat}</span>
+                        <span class="font-mono text-[10px] opacity-65">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Latest Highlight Card (Card 3)
+            const newest = logs[0];
+            const highlightEl = document.getElementById('latest-highlight-card');
+            if (newest) {
+                highlightEl.onclick = () => openReaderDrawer(newest.id);
+                highlightEl.innerHTML = `
+                    <div class="flex items-center justify-between font-mono text-[11px] text-white/80">
+                        <span>LATEST DISPATCH // ${newest.code}</span>
+                        <span>OPEN &rarr;</span>
+                    </div>
+                    <div class="mt-3">
+                        <div class="font-serif text-2xl leading-snug text-white">
+                            ${newest.title}
+                        </div>
+                        <p class="mt-1 text-xs text-white/80 line-clamp-1">
+                            ${newest.takeaway || newest.summary}
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // 3. RENDER ASYMMETRIC MAGAZINE GRID
+        // =========================================================================
+        function renderJournalGrid() {
+            const grid = document.getElementById('journal-grid');
+            const banner = document.getElementById('tag-filter-banner');
+            const tagLabel = document.getElementById('tag-filter-name');
+            const countLabel = document.getElementById('visible-count-label');
+
+            if (activeTag) {
+                banner.classList.remove('hidden');
+                banner.classList.add('flex');
+                tagLabel.textContent = `#${activeTag}`;
+            } else {
+                banner.classList.add('hidden');
+                banner.classList.remove('flex');
+            }
+
+            const filtered = logs.filter(item => {
+                const matchCat = activeCategory === 'All Logs' || item.category.toLowerCase() === activeCategory.toLowerCase();
+                const matchTag = !activeTag || item.tags.some(t => t.toLowerCase() === activeTag.toLowerCase());
+                const q = searchQuery.trim().toLowerCase();
+                const matchSearch = !q ||
+                    item.title.toLowerCase().includes(q) ||
+                    item.summary.toLowerCase().includes(q) ||
+                    item.reflection.toLowerCase().includes(q) ||
+                    item.tags.some(t => t.toLowerCase().includes(q));
+                return matchCat && matchTag && matchSearch;
+            });
+
+            countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'log' : 'logs'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="md:col-span-2 rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 p-12 text-center space-y-3">
+                        <p class="font-serif text-2xl">No field notes match your current filter.</p>
+                        <button onclick="clearAllFilters()" class="px-4 py-2 rounded-full text-xs font-mono bg-[#E05A47] text-white">
+                            Reset All Filters
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((log, idx) => {
+                const isFeatured = idx === 0;
+                const categoryBadgeColor = log.category === 'UI/UX' || log.category === 'Graphics'
+                    ? 'bg-[#E05A47]/12 text-[#E05A47]'
+                    : 'bg-[#3D6B58]/15 text-[#3D6B58] dark:text-[#86c2a8]';
+
+                const photoHtml = log.image ? `
+                    <figure class="mt-4 rounded-2xl overflow-hidden border border-[#141413]/10 dark:border-white/10 bg-[#F7F5F0] dark:bg-black/25 relative">
+                        <img
+                            src="${log.image}"
+                            alt="${log.imageCaption || log.title}"
+                            loading="lazy"
+                            onerror="this.closest('figure').style.display='none'"
+                            class="w-full ${isFeatured ? 'h-56 sm:h-72' : 'h-44'} object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                        >
+                        ${log.imageCaption ? `
+                            <figcaption class="px-3.5 py-2 font-mono text-[10px] text-[#141413]/65 dark:text-[#F3F1EC]/65 bg-white/85 dark:bg-[#1A1A18]/85 border-t border-[#141413]/8 dark:border-white/8 truncate">
+                                FIG // ${log.imageCaption}
+                            </figcaption>
+                        ` : ''}
+                    </figure>
+                ` : '';
+
+                return `
+                    <article
+                        onclick="openReaderDrawer(${log.id})"
+                        class="group cursor-pointer rounded-3xl bg-white dark:bg-[#1A1A18] border border-[#141413]/10 dark:border-white/10 hover:border-[#E05A47]/50 dark:hover:border-[#E05A47]/50 p-6 sm:p-7 flex flex-col justify-between transition-all hover:-translate-y-0.5 shadow-2xs ${
+                            isFeatured ? 'md:col-span-2 editorial-grid-bg' : ''
+                        }"
+                    >
+                        <div>
+                            <!-- Top Metadata Bar -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#141413]/55 dark:text-[#F3F1EC]/55">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold text-[#E05A47]">${log.code}</span>
+                                    <span>&bull;</span>
+                                    <time datetime="${log.date}">${formatShortDate(log.date)}</time>
+                                    <span>&bull;</span>
+                                    <span>${getReadTime(log.reflection)}</span>
+                                    ${log.image ? `<span>&bull;</span><span class="text-[#3D6B58] dark:text-[#86c2a8]">PHOTO</span>` : ''}
+                                </div>
+                                <span class="px-2.5 py-0.5 rounded-full font-semibold ${categoryBadgeColor}">
+                                    ${log.category}
+                                </span>
+                            </div>
+
+                            <!-- Expressive Serif Headline -->
+                            <h2 class="mt-4 font-serif ${isFeatured ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} leading-tight text-[#141413] dark:text-[#F3F1EC] group-hover:text-[#E05A47] transition-colors">
+                                ${log.title}
+                            </h2>
+
+                            <!-- Optional Attached Journal Photograph -->
+                            ${photoHtml}
+
+                            <!-- Concise Summary -->
+                            <p class="mt-3.5 text-sm text-[#141413]/70 dark:text-[#F3F1EC]/70 leading-relaxed ${isFeatured ? 'max-w-3xl' : ''}">
+                                ${log.summary}
+                            </p>
+                        </div>
+
+                        <!-- Card Footer: Subtle Tags & Action Prompt -->
+                        <div class="mt-6 pt-4 border-t border-[#141413]/8 dark:border-white/8 flex items-center justify-between gap-3">
+                            <div class="flex flex-wrap gap-1.5">
+                                ${log.tags.slice(0, 3).map(t => `
+                                    <span class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-[#F7F5F0] dark:bg-white/5 text-[#141413]/65 dark:text-[#F3F1EC]/65">
+                                        #${t}
+                                    </span>
+                                `).join('')}
+                            </div>
+                            <span class="font-mono text-xs font-medium text-[#141413] dark:text-[#F3F1EC] group-hover:text-[#E05A47] shrink-0 transition-colors">
+                                Read Note &rarr;
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 4. RENDER TAGS CLUSTER VIEW
+        // =========================================================================
+        function renderTagsCluster() {
+            const container = document.getElementById('tags-cluster-grid');
+            const map = {};
+            logs.forEach(l => {
+                l.tags.forEach(tag => {
+                    map[tag] = (map[tag] || 0) + 1;
+                });
+            });
+
+            const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
+            container.innerHTML = sorted.map(([tag, count]) => `
+                <button onclick="filterByTag('${tag}')" class="p-4 rounded-2xl bg-[#F7F5F0] dark:bg-white/5 hover:bg-[#E05A47]/12 border border-transparent hover:border-[#E05A47]/30 flex items-center justify-between text-left transition-all group">
+                    <span class="font-mono text-sm font-medium group-hover:text-[#E05A47]">#${tag}</span>
+                    <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-white dark:bg-[#111110] text-[#141413]/65 dark:text-[#F3F1EC]/65">
+                        ${count} ${count === 1 ? 'log' : 'logs'}
+                    </span>
+                </button>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 5. SLIDE-OVER READING DRAWER
+        // =========================================================================
+        function openReaderDrawer(id) {
+            const idx = logs.findIndex(l => l.id === id);
+            if (idx === -1) return;
+
+            currentOpenLogId = id;
+            const log = logs[idx];
+            const prevLog = logs[idx + 1] || null;
+            const nextLog = logs[idx - 1] || null;
+
+            document.getElementById('reader-log-code').textContent = `${log.code} • ${log.category.toUpperCase()}`;
+
+            const paragraphs = log.reflection
+                .split('\n\n')
+                .map(p => `<p class="text-base text-[#141413]/80 dark:text-[#F3F1EC]/80 leading-relaxed">${p.replace(/\n/g, '<br>')}</p>`)
+                .join('');
+
+            document.getElementById('reader-body').innerHTML = `
+                <div class="space-y-3 pb-6 border-b border-[#141413]/10 dark:border-white/10">
+                    <div class="font-mono text-xs text-[#141413]/55 dark:text-[#F3F1EC]/55">
+                        ${formatShortDate(log.date)} &bull; ${getReadTime(log.reflection)}
+                    </div>
+                    <h2 class="font-serif text-3xl sm:text-4xl leading-tight text-[#141413] dark:text-[#F3F1EC]">
+                        ${log.title}
+                    </h2>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${log.tags.map(t => `
+                            <button onclick="closeReaderDrawer(); filterByTag('${t}')" class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-[#E05A47]/10 text-[#E05A47] hover:bg-[#E05A47] hover:text-white transition-colors">
+                                #${t}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                ${log.image ? `
+                    <figure class="rounded-2xl overflow-hidden border border-[#141413]/12 dark:border-white/12 bg-white dark:bg-[#1A1A18] shadow-xs">
+                        <div onclick="openLightbox(${log.id})" class="relative group cursor-zoom-in overflow-hidden">
+                            <img src="${log.image}" alt="${log.imageCaption || log.title}" class="w-full max-h-96 object-cover group-hover:scale-[1.01] transition-transform duration-300">
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-mono bg-[#141413]/80 text-white backdrop-blur-xs">
+                                CLICK TO EXPAND
+                            </span>
+                        </div>
+                        ${log.imageCaption ? `
+                            <figcaption class="px-4 py-2.5 font-mono text-xs text-[#141413]/70 dark:text-[#F3F1EC]/70 border-t border-[#141413]/10 dark:border-white/10">
+                                ${log.imageCaption}
+                            </figcaption>
+                        ` : ''}
+                    </figure>
+                ` : ''}
+
+                <div class="space-y-4">
+                    ${paragraphs}
+                </div>
+
+                ${log.takeaway ? `
+                    <div class="rounded-2xl bg-[#3D6B58]/10 dark:bg-[#3D6B58]/20 border border-[#3D6B58]/25 p-5 space-y-1.5">
+                        <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#3D6B58] dark:text-[#86c2a8]">
+                            Key Field Takeaway
+                        </div>
+                        <p class="text-sm font-medium text-[#141413] dark:text-[#F3F1EC]">
+                            ${log.takeaway}
+                        </p>
+                    </div>
+                ` : ''}
+
+                ${log.custom ? `
+                    <div class="pt-4">
+                        <button onclick="deleteCustomLog(${log.id})" class="font-mono text-xs text-rose-600 hover:underline">
+                            Delete this custom entry
+                        </button>
+                    </div>
+                ` : ''}
+            `;
+
+            document.getElementById('reader-footer').innerHTML = `
+                <div>
+                    ${prevLog ? `<button onclick="openReaderDrawer(${prevLog.id})" class="hover:text-[#E05A47]">&larr; ${prevLog.code}</button>` : '<span class="opacity-30">OLDEST LOG</span>'}
+                </div>
+                <div>
+                    ${nextLog ? `<button onclick="openReaderDrawer(${nextLog.id})" class="hover:text-[#E05A47]">${nextLog.code} &rarr;</button>` : '<span class="opacity-30">LATEST LOG</span>'}
+                </div>
+            `;
+
+            document.getElementById('reader-overlay').classList.remove('hidden');
+            document.getElementById('reader-drawer').classList.remove('translate-x-full');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeReaderDrawer() {
+            document.getElementById('reader-overlay').classList.add('hidden');
+            document.getElementById('reader-drawer').classList.add('translate-x-full');
+            document.body.style.overflow = '';
+            currentOpenLogId = null;
+        }
+
+        // =========================================================================
+        // 5B. FULLSCREEN PHOTO LIGHTBOX MODAL
+        // =========================================================================
+        function openLightbox(id) {
+            const log = logs.find(l => l.id === id);
+            if (!log || !log.image) return;
+            document.getElementById('lightbox-code').textContent = `${log.code} • ${formatShortDate(log.date)}`;
+            document.getElementById('lightbox-img').src = log.image;
+            document.getElementById('lightbox-caption').textContent = log.imageCaption || log.title;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+            document.getElementById('lightbox-img').src = '';
+        }
+
+        // =========================================================================
+        // 6. SLIDE-OVER "+ WRITE LOG" COMPOSER DRAWER & IMAGE COMPRESSION
+        // =========================================================================
+        function togglePhotoInputMode() {
+            isUrlPhotoMode = !isUrlPhotoMode;
+            const dropzone = document.getElementById('photo-dropzone');
+            const urlBox = document.getElementById('photo-url-box');
+            const toggleBtn = document.getElementById('toggle-url-mode');
+
+            if (isUrlPhotoMode) {
+                dropzone.classList.add('hidden');
+                urlBox.classList.remove('hidden');
+                toggleBtn.textContent = 'Upload image file instead';
+                document.getElementById('input-photo-url').focus();
+            } else {
+                dropzone.classList.remove('hidden');
+                urlBox.classList.add('hidden');
+                toggleBtn.textContent = 'Use Image URL instead';
+            }
+        }
+
+        function showPhotoPreview(src) {
+            pendingPhotoDataUrl = src;
+            const wrapper = document.getElementById('photo-preview-wrapper');
+            const img = document.getElementById('photo-preview-img');
+            img.src = src;
+            wrapper.classList.remove('hidden');
+        }
+
+        function clearAttachedPhoto() {
+            pendingPhotoDataUrl = '';
+            document.getElementById('input-photo-file').value = '';
+            document.getElementById('input-photo-url').value = '';
+            document.getElementById('input-photo-caption').value = '';
+            document.getElementById('photo-preview-img').src = '';
+            document.getElementById('photo-preview-wrapper').classList.add('hidden');
+        }
+
+        function handlePhotoUrlInput(url) {
+            const trimmed = url.trim();
+            if (!trimmed) {
+                pendingPhotoDataUrl = '';
+                document.getElementById('photo-preview-wrapper').classList.add('hidden');
+                return;
+            }
+            showPhotoPreview(trimmed);
+        }
+
+        // Compress uploaded images via offscreen Canvas (max width 1200px, JPEG 0.82)
+        function processImageFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Please select a valid image file.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxWidth = 1200;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    showPhotoPreview(compressedDataUrl);
+                    showToast('Photo attached & optimized for journal storage.');
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Wire up file input & drag-and-drop listeners
+        const photoFileInput = document.getElementById('input-photo-file');
+        const photoDropzone = document.getElementById('photo-dropzone');
+
+        photoFileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                processImageFile(e.target.files[0]);
+            }
+        });
+
+        ['dragenter', 'dragover'].forEach(evtName => {
+            photoDropzone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                photoDropzone.classList.add('dropzone-active');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evtName => {
+            photoDropzone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                photoDropzone.classList.remove('dropzone-active');
+            });
+        });
+
+        photoDropzone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer && e.dataTransfer.files;
+            if (files && files[0]) {
+                processImageFile(files[0]);
+            }
+        });
+
+        function openComposerDrawer() {
+            const today = new Date();
+            const isoToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            document.getElementById('input-date').value = isoToday;
+
+            document.getElementById('composer-overlay').classList.remove('hidden');
+            document.getElementById('composer-drawer').classList.remove('translate-x-full');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => document.getElementById('input-title').focus(), 150);
+        }
+
+        function closeComposerDrawer() {
+            document.getElementById('composer-overlay').classList.add('hidden');
+            document.getElementById('composer-drawer').classList.add('translate-x-full');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('composer-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('input-title').value.trim();
+            const date = document.getElementById('input-date').value;
+            const category = document.getElementById('input-category').value;
+            const rawTags = document.getElementById('input-tags').value;
+            const imageCaption = document.getElementById('input-photo-caption').value.trim();
+            const summary = document.getElementById('input-summary').value.trim();
+            const reflection = document.getElementById('input-reflection').value.trim();
+            const takeaway = document.getElementById('input-takeaway').value.trim();
+
+            if (!title || !summary || !reflection) return;
+
+            const nextNumber = String(logs.length + 1).padStart(2, '0');
+            const parsedTags = rawTags
+                .split(',')
+                .map(t => t.trim())
+                .filter(Boolean);
+
+            const newEntry = {
+                id: Date.now(),
+                code: `LOG // ${nextNumber}`,
+                date,
+                category,
+                title,
+                tags: parsedTags.length ? parsedTags : [category, 'OJT Log'],
+                image: pendingPhotoDataUrl || '',
+                imageCaption: pendingPhotoDataUrl ? imageCaption : '',
+                summary,
+                reflection,
+                takeaway,
+                custom: true
+            };
+
+            logs.unshift(newEntry);
+            const saved = persistLogs();
+            if (!saved) {
+                logs.shift();
+                return;
+            }
+
+            e.target.reset();
+            clearAttachedPhoto();
+            closeComposerDrawer();
+            activeCategory = 'All Logs';
+            activeTag = null;
+            switchView('journal');
+            showToast(`Published ${newEntry.code}!`);
+        });
+
+        function deleteCustomLog(id) {
+            logs = logs.filter(l => l.id !== id);
+            persistLogs();
+            closeReaderDrawer();
+            renderBentoHeader();
+            renderJournalGrid();
+            renderTagsCluster();
+        }
+
+        // =========================================================================
+        // 7. NAVIGATION, FILTERS, SEARCH & KEYBOARD SHORTCUTS
+        // =========================================================================
+        function switchView(viewName) {
+            document.querySelectorAll('.view-pane').forEach(pane => pane.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const active = btn.dataset.tab === viewName;
+                if (active) {
+                    btn.className = 'tab-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 bg-[#141413] text-[#F7F5F0] dark:bg-[#F3F1EC] dark:text-[#111110]';
+                } else {
+                    btn.className = 'tab-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#141413]/70 dark:text-[#F3F1EC]/70 hover:text-[#141413] dark:hover:text-white transition-all shrink-0';
+                }
+            });
+
+            if (viewName === 'journal') {
+                renderBentoHeader();
+                renderJournalGrid();
+            } else if (viewName === 'tags') {
+                renderTagsCluster();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            activeTag = null;
+            renderBentoHeader();
+            renderJournalGrid();
+        }
+
+        function filterByTag(tag) {
+            activeTag = tag;
+            activeCategory = 'All Logs';
+            switchView('journal');
+        }
+
+        function clearAllFilters() {
+            activeCategory = 'All Logs';
+            activeTag = null;
+            searchQuery = '';
+            document.getElementById('search-field').value = '';
+            renderBentoHeader();
+            renderJournalGrid();
+        }
+
+        function toggleCommandSearch() {
+            const panel = document.getElementById('command-search-panel');
+            const field = document.getElementById('search-field');
+            const opening = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !opening);
+            if (opening) {
+                switchView('journal');
+                field.focus();
+            }
+        }
+
+        function onSearchInput(val) {
+            searchQuery = val;
+            renderJournalGrid();
+        }
+
+        function resetSearchAndClose() {
+            searchQuery = '';
+            document.getElementById('search-field').value = '';
+            document.getElementById('command-search-panel').classList.add('hidden');
+            renderJournalGrid();
+        }
+
+        // Keyboard shortcuts: "/" opens search, "Escape" closes lightbox/drawers/search
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                toggleCommandSearch();
+            } else if (e.key === 'Escape') {
+                const lightbox = document.getElementById('lightbox-modal');
+                if (lightbox && !lightbox.classList.contains('hidden')) {
+                    closeLightbox();
+                    return;
+                }
+                closeReaderDrawer();
+                closeComposerDrawer();
+                document.getElementById('command-search-panel').classList.add('hidden');
+            }
+        });
+
+        // =========================================================================
+        // 8. LIGHT PAPER-CREAM / DARK OBSIDIAN-STUDIO THEME SWITCH
+        // =========================================================================
+        const themeBtn = document.getElementById('theme-switch');
+        const iconMoon = document.getElementById('icon-moon');
+        const iconSun = document.getElementById('icon-sun');
+
+        function setTheme(dark) {
+            document.documentElement.classList.toggle('dark', dark);
+            iconMoon.classList.toggle('hidden', dark);
+            iconSun.classList.toggle('hidden', !dark);
+            localStorage.setItem('ljay_studio_theme', dark ? 'dark' : 'light');
+        }
+
+        const savedTheme = localStorage.getItem('ljay_studio_theme');
+        setTheme(savedTheme === 'dark');
+
+        themeBtn.addEventListener('click', () => {
+            setTheme(!document.documentElement.classList.contains('dark'));
+        });
+
+        // Boot initial view
+        renderBentoHeader();
+        renderJournalGrid();
+    </script>
+</body>
+</html>
